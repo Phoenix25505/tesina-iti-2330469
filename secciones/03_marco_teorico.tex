@@ -33,7 +33,83 @@ propuesta.
 \end{guia}
 
 % >>> REVISIÓN 2: ESCRIBE AQUÍ el marco teórico (introducción breve y una \subsection por tema) <<<
+\subsection{Modelo predictivo}
 
+Un modelo predictivo es una herramienta de estadistica que consiste en una ecuacion. La ecuacion predice la salida de una o mas variables basadas en una o varias variables (predictores). La variable de salida es una "variable dependiente", generalmente del tiempo. Tambien puede representar la precision representada como tasa de error. El unico requisisto de un modelo predictivo es que la variable utilice datos continuos. \cite{MACKENZIE2013233}
+
+La construcción de un modelo predictivo suele seguir el siguiente proceso: en primer lugar, se define con claridad el objetivo de la predicción y se determina la variable dependiente que se desea predecir, así como los factores influyentes relacionados; en segundo lugar, se recopilan y organizan los datos históricos, asegurando su calidad y consistencia; posteriormente, se establece la relación entre las variables mediante métodos estadísticos o de aprendizaje automático; finalmente, se valida la precisión predictiva del modelo con conjuntos de datos independientes y, una vez desplegado, se monitorea y optimiza de forma continua.
+
+En el presente proyecto, los modelos predictivos calculados previamente con los datos del consumo electrico del pais se muestran a traves de la interfaz del modulo mediante distintas graficas para proporcionar una visualizacion de las predicciones mas sencilla y entendible para el usuario.
+
+\subsection{Análisis de Fourier}
+
+El análisis de Fourier es la herramienta matemática fundamental para el estudio de fenómenos periódicos. Su principio básico consiste en representar cualquier función periódica como una serie o integral infinita de funciones seno y coseno. Este método tiene una amplia aplicación en el procesamiento de señales, el análisis de conducción térmica, la predicción de mareas y el análisis de series temporales económicas.
+
+La forma general de la serie de Fourier es:
+
+\begin{equation}
+f(x) = \frac{a_0}{2} + \sum_{n=1}^{\infty} \left[ a_n \cos(nx) + b_n \sin(nx) \right]
+\end{equation}
+
+donde \( a_0 \), \( a_n \) y \( b_n \) son los coeficientes de Fourier, que pueden calcularse mediante la integral de la función en un período. El significado físico de esta descomposición radica en que cualquier señal periódica puede entenderse como la superposición de varias ondas armónicas simples de diferentes frecuencias y amplitudes. \cite{bordallo2025}
+
+En el análisis del consumo eléctrico, el valor central del análisis de Fourier reside en la \textbf{identificación de la frecuencia dominante} de la serie de consumo. La investigación de Bordallo Favela y colaboradores, mediante el análisis de Fourier de datos trimestrales del consumo eléctrico nacional de México, determinó que la frecuencia dominante es de 0.25 ciclos/trimestre, lo que corresponde a un período de 4 trimestres (es decir, 1 año). Este hallazgo confirma la periodicidad anual del consumo eléctrico y valida el papel impulsor de la variación estacional de la temperatura sobre los patrones de consumo.
+
+Con base en lo anterior, la componente periódica del consumo eléctrico puede expresarse como:
+
+\begin{equation}
+EE_C = A(t) \cos\left(\frac{\pi}{2} t + \phi_0\right)
+\end{equation}
+
+donde \( A(t) \) es la función de amplitud variable en el tiempo y \( \phi_0 \) es la fase inicial. Esta expresión describe el comportamiento oscilatorio de la serie de consumo provocado por la variación estacional de la temperatura.
+
+\subsection{Función logística}
+
+La función logística fue propuesta originalmente por el matemático belga Pierre François Verhulst en el siglo XIX para perfeccionar el modelo de crecimiento poblacional de Malthus. Su planteamiento central es que el crecimiento poblacional no puede prolongarse indefinidamente, dado que está limitado por los recursos y el espacio, por lo que el crecimiento termina por desacelerarse y estabilizarse.
+
+La ecuación diferencial de la función logística es:
+
+\begin{equation}
+\frac{dP}{dt} = kP\left(1 - \frac{P}{L}\right)
+\end{equation}
+
+donde \( P \) es el tamaño de la población, \( k \) es la tasa intrínseca de crecimiento y \( L \) es la capacidad de carga o límite de saturación. La solución de esta ecuación es:
+
+\begin{equation}
+P(t) = \frac{L}{1 + e^{-k(t - t_0)}}
+\end{equation}
+
+Esta función presenta la característica forma de ``curva en S'': en la etapa inicial el crecimiento es aproximadamente exponencial; tras alcanzar el punto de inflexión \( t_0 \), la velocidad de crecimiento se desacelera; y, finalmente, converge de forma asintótica al límite superior \( L \).
+
+En la predicción del consumo eléctrico, la función logística se emplea para modelar la \textbf{componente de tendencia} del consumo. El crecimiento del consumo eléctrico está limitado por múltiples factores, como el tamaño de la población, el nivel de desarrollo económico, la capacidad de la infraestructura y la eficiencia tecnológica, por lo que no puede acelerarse de manera indefinida. El modelo logístico permite describir de forma natural este patrón de crecimiento finito, caracterizado por una aceleración inicial seguida de una desaceleración, y proporciona una base matemática para identificar el punto de saturación y la capacidad máxima del sistema eléctrico.
+
+\subsection{Modelo híbrido Fourier-Logístico}
+
+La combinación del análisis de Fourier con la función logística permite construir un modelo predictivo híbrido que captura simultáneamente las fluctuaciones periódicas y el crecimiento tendencial. El modelo propuesto por Bordallo Favela y colaboradores descompone el consumo eléctrico en dos componentes: la componente periódica \( EE_C \), impulsada por la variación estacional de la temperatura, y la componente de tendencia \( EE_T \), impulsada por el desarrollo económico.
+
+La expresión completa del modelo es:
+
+\begin{equation}
+EE = f(T) \cos\left(\frac{\pi}{2} t + \phi_0\right) + \frac{L}{1 + e^{-k(t - t_0)}}
+\end{equation}
+
+donde el primer término es la componente periódica de Fourier, cuya amplitud \( f(T) \) está relacionada con la temperatura; y el segundo término es la componente de tendencia logística, donde \( L \) es el valor de saturación, \( k \) la tasa de crecimiento y \( t_0 \) el tiempo del punto de inflexión.
+
+La ventaja de este modelo radica en su \textbf{estructura sencilla y, a la vez, de gran capacidad explicativa}: la componente periódica captura los patrones estacionales predecibles, mientras que la componente de tendencia describe la trayectoria de crecimiento de largo plazo. La superposición de ambas permite reproducir con alta precisión los datos históricos de consumo (MAPE = 2.44\% \cite{bordallo2025}) y sustenta la evaluación cuantitativa del punto de saturación y de los riesgos de picos de demanda.
+
+\subsection{Tecnologías frontend React y Vite}
+
+El sistema de visualización desarrollado en esta investigación emplea React y Vite para construir la aplicación, con el fin de soportar la presentación interactiva de los resultados predictivos y el análisis de datos.
+
+\textbf{React} es una biblioteca de JavaScript de código abierto desarrollada por Meta (antes Facebook) para construir interfaces de usuario. Su principio central de diseño es la \textbf{componentización}: el desarrollador divide la interfaz en componentes independientes y reutilizables, cada uno de los cuales gestiona su propio estado y lógica de renderizado, para finalmente combinarlos en una aplicación completa. React optimiza el rendimiento de renderizado mediante el mecanismo del \textbf{DOM virtual}: cuando cambia el estado de un componente, React calcula primero en memoria las diferencias del DOM virtual y luego aplica al DOM real únicamente las actualizaciones mínimas necesarias, evitando el costo de volver a renderizar toda la página.
+
+El paradigma de programación declarativa de React hace que el código sea más predecible y facilita su depuración: el desarrollador describe ``cómo debe visualizarse la interfaz'' en lugar de ``cómo actualizarla paso a paso'', y React gestiona las operaciones subyacentes sobre el DOM.
+
+\textbf{Vite} es una herramienta de construcción de nueva generación, cuyo nombre proviene del francés ``rápido''. La innovación central de Vite radica en aprovechar la capacidad nativa de módulos ES (ES Modules) del navegador en el entorno de desarrollo, lo que permite una \textbf{sustitución de módulos en caliente (HMR) de muy alto rendimiento}: cuando se modifica el código fuente, solo el módulo modificado necesita recargarse, en lugar de actualizar toda la página, manteniendo así una experiencia de desarrollo fluida incluso en proyectos de gran tamaño.
+
+En cuanto a la construcción para producción, Vite utiliza Rolldown para empaquetar el código y generar recursos estáticos altamente optimizados. El soporte de primera clase de Vite para React se implementa mediante el plugin oficial \texttt{@vitejs/plugin-react}, que permite a los desarrolladores configurar con rapidez un entorno completo de desarrollo con React.
+
+En el presente proyecto, la combinación de React y Vite se emplea para implementar las siguientes funciones: construir un panel de visualización de la predicción del consumo eléctrico que muestre la comparación entre los datos históricos y las curvas de predicción del modelo, integrar bibliotecas de gráficos (como Chart.js o Recharts) para generar diagramas de series temporales y gráficos de análisis comparativo y soportar un diseño responsivo que se adapte a las necesidades de visualización de distintos dispositivos.
 
 \subsection{Temas tentativos del marco teórico} \label{sec:temas_tentativos} % audit:req=temas_marco_teorico
 

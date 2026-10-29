@@ -2,37 +2,86 @@
 % REVISIÓN 2  -  Propuesta de solución
 % Escribe tu texto FUERA de los recuadros \begin{guia} ... \end{guia}.
 % =====================================================================================
-
 \section{Propuesta de solución} \label{sec:propuesta} % audit:req=propuesta_solucion
 
-\begin{guia}[Guía: Propuesta de solución (Revisión 2)]
-\textbf{¿Para qué sirve?} Explica \emph{qué vas a hacer exactamente y cómo resuelve el problema}, antes de entrar a los
-detalles de construcción (Revisión 3).
+\subsection{Descripción general de la solución} \label{sec:descripcion_solucion}
 
-\textbf{Debe responder:}
+La solución consiste en un módulo frontend denominado ``Modelos predictivos'', integrado al SIEET, que presenta de forma visual e interactiva los resultados del modelo híbrido Fourier-Logístico para el consumo eléctrico nacional y de los estados de la región norte (Baja California, Chihuahua, Coahuila, Nuevo León, Sonora y Tamaulipas). El módulo toma los parámetros del modelo desde archivos JSON con el modelo ya calculado previamente y las muestra mediante gráficas y explicaciones accesibles para el público general.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[scale=0.35]{img/diagrama_proce.png}
+  \caption{Proceso de muestra de las graficas.}
+  \label{fig:diagrama_proce}
+\end{figure}
+
+\subsection{Requisitos y usuarios} \label{sec:requisitos}
+
+\textbf{Usuarios y roles.} El módulo está dirigido a la ciudadanía en general (consulta de información), a dependencias gubernamentales y empresas del sector energético (análisis y planeación) y al administrador del SIEET (actualización de datos y parámetros).
+
+\textbf{Requisitos funcionales:}
 \begin{itemize}[nosep,leftmargin=*]
-  \item ¿En qué consiste la solución, a grandes rasgos? Incluye un diagrama general (arquitectura, flujo del proceso o
-        esquema del método).
-  \item \emph{Proyecto de sistema:} ¿cuáles son los requisitos funcionales (qué hará) y no funcionales (rendimiento,
-        seguridad, usabilidad)? ¿quiénes son los usuarios y qué roles tienen?
-  \item \emph{Proyecto de investigación:} ¿cuál es la hipótesis o pregunta de investigación? ¿qué enfoque o algoritmo
-        propones y en qué se diferencia de lo existente?
-  \item ¿Qué tecnologías, herramientas y metodología de trabajo usarás y por qué (frente a las alternativas)?
-  \item ¿Cómo atiende la propuesta cada objetivo específico? (una tabla ``objetivo $\rightarrow$ componente de la solución''
-        es muy útil).
-  \item ¿Cuál es el plan de trabajo y el cronograma del cuatrimestre?
-  \item ¿Cómo sabrás que funcionó? (criterios de aceptación o métricas de éxito).
+  \item Visualizar el consumo nacional de energía eléctrica y su tendencia logística.
+  \item Comparar los datos históricos con el diagnóstico del modelo a nivel nacional y por estado de la región norte.
+  \item Explicar de forma sencilla la función logística, el modelo y la curva de crecimiento.
 \end{itemize}
 
-\textbf{Organización sugerida:} \verb|\subsection| para \emph{Descripción general}, \emph{Requisitos} (o \emph{Hipótesis y
-enfoque}), \emph{Tecnologías y metodología} y \emph{Plan de trabajo}.
+\textbf{Requisitos no funcionales:}
+\begin{itemize}[nosep,leftmargin=*]
+  \item \textit{Rendimiento:} carga inicial del módulo en menos de 3 segundos y actualización de gráficas en menos de 1 segundo.
+  \item \textit{Usabilidad:} interfaz comprensible para usuarios sin conocimientos técnicos y diseño responsivo.
+  \item \textit{Seguridad:} acceso de solo lectura para el público y uso exclusivo de información pública.
+  \item \textit{Mantenibilidad:} componentes reutilizables y separación entre datos y presentación.
+\end{itemize}
 
-\textbf{Extensión mínima:} 150 palabras, además de diagramas y tablas.
+\subsection{Tecnologías y metodología} \label{sec:tecnologias}
 
-\textbf{Errores frecuentes:} describir solo tecnologías sin explicar la solución; requisitos vagos (``el sistema será
-rápido''); propuesta desconectada de los objetivos; cronograma sin fechas.
+Se emplearán React, Vite y TypeScript, por ser las tecnologías con las que ya está construido el frontend del SIEET, lo que garantiza la compatibilidad y permite integrar el módulo sin afectar a los demás componentes. Para las gráficas se utilizará Chart.js, por su facilidad de integración con React y su soporte de gráficas interactivas. Frente a alternativas como las hojas de cálculo o los documentos PDF, una interfaz web permite el acceso inmediato. El desarrollo seguirá una metodología iterativa e incremental, con entregas parciales por componente.
 
-\textbf{Cómo se revisa:} coherencia con el problema y los objetivos, viabilidad en un cuatrimestre y claridad técnica.
-\end{guia}
+\subsection{Relación entre objetivos y componentes} \label{sec:objetivos_componentes}
 
-% >>> ESCRIBE AQUÍ la propuesta de solución (con una \subsection por apartado) <<<
+\begin{table}[H]
+  \centering
+  \caption{Relación entre los objetivos específicos y los componentes de la solución.}
+  \label{tab:objetivos_componentes}
+  \begin{tabular}{@{}p{6.5cm}p{7cm}@{}}
+    \toprule
+    \textbf{Objetivo específico} & \textbf{Componente de la solución} \\
+    \midrule
+    Explicar la función logística, el modelo y la curva de crecimiento & Sección explicativa con texto y gráficas ilustrativas \\
+    \addlinespace
+    Visualizar el consumo nacional y su tendencia logística, y comparar con el modelo por estado & Gráficas interactivas de series históricas y de comparación \\
+    \addlinespace
+    Mostrar los horizontes críticos del país y de los estados & Tarjetas de indicadores y tabla de horizontes \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Plan de trabajo} \label{sec:plan_trabajo}
+
+\begin{table}[H]
+  \centering
+  \caption{Cronograma propuesto de la estadía.}
+  \label{tab:cronograma}
+  \begin{tabular}{@{}p{7cm}p{3cm}@{}}
+    \toprule
+    \textbf{Actividad} & \textbf{Semanas} \\
+    \midrule
+    Análisis de requisitos y diseño de la interfaz & 1-3 \\
+    Sección explicativa y horizontes críticos & 4-5 \\
+    Preparación de datos e integración con el backend & 6-8 \\
+    Desarrollo de gráficas e indicadores & 9-11 \\
+    Pruebas, correcciones y documentación & 12-13 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Criterios de éxito} \label{sec:criterios_exito}
+
+La solución se considerará exitosa si cumple los siguientes criterios:
+\begin{itemize}[nosep,leftmargin=*]
+  \item Las proyecciones mostradas reproducen los resultados del modelo publicado.
+  \item Se visualizan los datos del país y de los seis estados de la región norte, con sus horizontes críticos.
+  \item El módulo cumple los tiempos de carga definidos y funciona en los navegadores modernos más utilizados.
+  \item Usuarios de prueba sin formación técnica logran interpretar las gráficas y las explicaciones sin ayuda.
+\end{itemize}
