@@ -96,7 +96,7 @@ EE = f(T) \cos\left(\frac{\pi}{2} t + \phi_0\right) + \frac{L}{1 + e^{-k(t - t_0
 donde el primer término es la componente periódica de Fourier, cuya amplitud \( f(T) \) está relacionada con la temperatura; y el segundo término es la componente de tendencia logística, donde \( L \) es el valor de saturación, \( k \) la tasa de crecimiento y \( t_0 \) el tiempo del punto de inflexión.
 
 La ventaja de este modelo radica en su \textbf{estructura sencilla y, a la vez, de gran capacidad explicativa}: la componente periódica captura los patrones estacionales predecibles, mientras que la componente de tendencia describe la trayectoria de crecimiento de largo plazo. La superposición de ambas permite reproducir con alta precisión los datos históricos de consumo (MAPE = 2.44\% \cite{bordallo2025}) y sustenta la evaluación cuantitativa del punto de saturación y de los riesgos de picos de demanda.
-
+\begin{comment}
 \subsection{Tecnologías frontend React y Vite}
 
 El sistema de visualización desarrollado en esta investigación emplea React y Vite para construir la aplicación, con el fin de soportar la presentación interactiva de los resultados predictivos y el análisis de datos.
@@ -110,6 +110,7 @@ El paradigma de programación declarativa de React hace que el código sea más 
 En cuanto a la construcción para producción, Vite utiliza Rolldown para empaquetar el código y generar recursos estáticos altamente optimizados. El soporte de primera clase de Vite para React se implementa mediante el plugin oficial \texttt{@vitejs/plugin-react}, que permite a los desarrolladores configurar con rapidez un entorno completo de desarrollo con React.
 
 En el presente proyecto, la combinación de React y Vite se emplea para implementar las siguientes funciones: construir un panel de visualización de la predicción del consumo eléctrico que muestre la comparación entre los datos históricos y las curvas de predicción del modelo, integrar bibliotecas de gráficos (como Chart.js o Recharts) para generar diagramas de series temporales y gráficos de análisis comparativo y soportar un diseño responsivo que se adapte a las necesidades de visualización de distintos dispositivos.
+\end{comment}
 
 \subsection{Temas tentativos del marco teórico} \label{sec:temas_tentativos} % audit:req=temas_marco_teorico
 
@@ -143,7 +144,7 @@ La función logística fue propuesta originalmente por el matemático belga Pier
 \subsubsection{Modelo híbrido Fourier-Logístico}
 
 La combinación del análisis de Fourier con la función logística permite construir un modelo predictivo híbrido que captura simultáneamente las fluctuaciones periódicas y el crecimiento tendencial. El modelo propuesto por Bordallo Favela y colaboradores descompone el consumo eléctrico en dos componentes: la componente periódica \( EE_C \), impulsada por la variación estacional de la temperatura, y la componente de tendencia \( EE_T \), impulsada por el desarrollo económico.
-
+\begin{comment}
 \subsubsection{Tecnologías frontend React y Vite}
 
 El sistema de visualización desarrollado en esta investigación emplea React y Vite para construir la aplicación, con el fin de soportar la presentación interactiva de los resultados predictivos y el análisis de datos.
@@ -151,3 +152,4 @@ El sistema de visualización desarrollado en esta investigación emplea React y 
 \textbf{React} es una biblioteca de JavaScript de código abierto desarrollada por Meta (antes Facebook) para construir interfaces de usuario. 
 
 \textbf{Vite} es una herramienta de construcción de nueva generación, cuyo nombre proviene del francés ``rápido''. La innovación central de Vite radica en aprovechar la capacidad nativa de módulos ES (ES Modules) del navegador en el entorno de desarrollo, lo que permite una \textbf{sustitución de módulos en caliente (HMR) de muy alto rendimiento}: cuando se modifica el código fuente, solo el módulo modificado necesita recargarse, en lugar de actualizar toda la página, manteniendo así una experiencia de desarrollo fluida incluso en proyectos de gran tamaño.
+\end{comment}

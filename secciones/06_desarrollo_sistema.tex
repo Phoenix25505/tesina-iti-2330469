@@ -29,7 +29,46 @@ que otra persona entienda el sistema y pueda darle mantenimiento.
 obligatorias estén completas.
 \end{guia}
 
-% >>> ESCRIBE AQUÍ la arquitectura, tecnologías, implementación y pruebas <<<
+\section{Desarrollo del sistema} \label{sec:desarrollo}
+
+Este capítulo documenta la construcción del módulo ``Modelos predictivos'' del SIEET, describiendo su arquitectura, las tecnologías empleadas, la organización del código, las pruebas realizadas, el proceso de despliegue y los problemas técnicos surgidos durante el desarrollo.
+
+\subsection{Arquitectura del sistema} \label{sec:arquitectura}
+
+El módulo se integra a la arquitectura cliente-servidor del SIEET, la cual se organiza en tres capas: datos, procesamiento y presentación. Los datos de consumo se procesan mediante un codigo externo al SIEET, el cual arroja como resultado los parametros que utilizara la grafica en el frontend .El frontend, construido con React y Vite, contiene los datos de las graficas almacenados en formato json, posteriormente el mismo frontend consume esta información y la presenta al usuario mediante componentes graficos. La \autoref{fig:arquitectura_sistema} muestra la arquitectura general.
+
+\begin{figure}[H]
+  \centering
+aa
+
+  \caption{Arquitectura general del módulo ``Modelos predictivos''.}
+  \label{fig:arquitectura_sistema}
+\end{figure}
+
+\subsection{Tecnologías utilizadas} \label{sec:tecnologias_usadas}
+
+\autoref{tab:tecnologias} resume las tecnologías empleadas y su propósito dentro del sistema.
+
+\begin{table}[H]
+  \centering
+  \caption{Tecnologías, versiones y librerías utilizadas.}
+  \label{tab:tecnologias}
+  \begin{tabular}{@{}p{3.5cm}p{2.5cm}p{7cm}@{}}
+    \toprule
+    \textbf{Tecnología} & \textbf{Versión} & \textbf{Propósito} \\
+    \midrule
+    React & \textbf{[19.3.1]} & Construcción de la interfaz mediante componentes reutilizables \\
+    \addlinespace
+    Vite & \textbf{[7.3.7]} & Herramienta de construcción y servidor de desarrollo \\
+    \addlinespace
+    TypeScript & \textbf{[5.9.3]} & Tipado estático para reducir errores en el código \\
+    \addlinespace
+    Chart.js / Recharts & \textbf{[2.15.4]} & Generación de gráficas interactivas \\
+    \addlinespace
+    Python & \textbf{[3.12]} & Código para procesar los datos \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 
 \subsection{Diagramas de casos de uso} \label{sec:casos_uso} % audit:req=casos_uso
