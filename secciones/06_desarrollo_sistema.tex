@@ -33,15 +33,172 @@ Este capítulo documenta la construcción del módulo ``Modelos predictivos'' de
 
 \subsection{Arquitectura del sistema} \label{sec:arquitectura}
 
-El módulo se integra a la arquitectura cliente-servidor del SIEET, la cual se organiza en tres capas: datos, procesamiento y presentación. Los datos de consumo se procesan mediante un codigo externo al SIEET, el cual arroja como resultado los parametros que utilizara la grafica en el frontend .El frontend, construido con React y Vite, contiene los datos de las graficas almacenados en formato json, posteriormente el mismo frontend consume esta información y la presenta al usuario mediante componentes graficos. La \autoref{fig:arquitectura_sistema} muestra la arquitectura general.
+El módulo se integra a la arquitectura cliente-servidor del SIEET, la cual se organiza en tres capas: datos, procesamiento y presentación. Los datos de consumo se procesan mediante un codigo externo al SIEET, el cual arroja como resultado los parametros que utilizara la grafica en el frontend .El frontend, construido con React y Vite, contiene los datos de las graficas almacenados en formato json, posteriormente el mismo frontend consume esta información y la presenta al usuario mediante componentes graficos. 
+
+\begin{enumerate}
+    \item \textbf{Capa de datos}: archivos JSON precalculados (\texttt{/model\_outputs/*.json}) generados por el codigo de modelado en Python.
+    \item \textbf{Capa de acceso a datos}: \textit{hooks} personalizados (\texttt{useModelJson}) y llamadas \texttt{fetch} para la carga asíncrona de series y metadatos.
+    \item \textbf{Capa de componentes de visualización}: componentes React que consumen los datos y renderizan gráficas con \textbf{Recharts}.
+    \item \textbf{Capa de interfaz}: componentes de UI como Card, Separator, Slider, Button, etc y utilidades de estilo con \textbf{Tailwind CSS}.
+\end{enumerate}
 
 \begin{figure}[H]
   \centering
-aa
-
-  \caption{Arquitectura general del módulo ``Modelos predictivos''.}
-  \label{fig:arquitectura_sistema}
+  \includegraphics[scale=0.65]{img/arquitectura.png}
+ \caption{Arquitectura general del sistema de pronóstico.}
+  \label{fig:arquitectura}
 \end{figure}
+
+La Figura~\ref{fig:arquitectura} ilustra el flujo desde la generación de los modelos hasta la presentación en la interfaz.
+
+\subsubsection{Página contenedora y navegación (\texttt{Models.tsx})} \label{sec:contenedor}
+
+{\sloppy
+La página \texttt{Models.tsx}, es el punto de entrada del módulo y decide qué visualizaciones se muestran. Mantiene un único estado local, \texttt{selectedSection}, creado con \texttt{useState} y unido mediante cadenas \texttt{Section}, cuyos valores identifican cada vista (\texttt{modelosPredictivos}, \texttt{modeloTamps}, \texttt{modeloCali}, \texttt{modeloChi}, \texttt{modeloCoah}, \texttt{modeloNL} y \texttt{modeloSonora}).
+
+La función \texttt{renderCharts} evalúa el estado con un \texttt{switch} y devuelve, una sola columna (\texttt{grid grid-cols-1 gap-6}) con los componentes de esa vista; el caso por defecto, que cubre el estado inicial, reutiliza la vista de Inicio. De esta forma cada sección geográfica queda aislado en su propio conjunto de componentes y solo se monta el que el usuario consulta. Las vistas de Sonora, Nuevo León, Baja California, Coahuila y Chihuahua añaden un encabezado \texttt{h2} con el nombre del estado.
+
+La navegación se construye con el componente \texttt{Menubar} de shadcn/ui. Los accesos \textit{Inicio}, \textit{Nacional} y \textit{Tamaulipas} están siempre visibles, y el submenú \textit{Estados del Norte} agrupa a los cinco estados restantes. En pantallas pequeñas este submenú se oculta (\texttt{hidden md:flex}) y se sustituye por un \texttt{DropdownMenu} con un ícono de menú que ofrece las mismas cinco opciones. En todos los casos, la opción elegida solo invoca \texttt{setSelectedSection}. La \autoref{tab:secciones} resume qué componentes renderiza cada opción.
+
+\begin{table}[H]
+  \centering
+  \caption{Secciones de \texttt{Models.tsx} y componentes que renderiza cada una.}
+  \label{tab:secciones}
+  \footnotesize
+  \begin{tabular}{@{}p{2.3cm}p{3.3cm}p{7.4cm}@{}}
+    \toprule
+    \textbf{Opción de menú} & \textbf{Valor de \texttt{selectedSection}} & \textbf{Componentes} \\
+    \midrule
+    Inicio & \texttt{modelosPredictivos} & \texttt{LogisticFDraggable}, \texttt{LogisticFDraggable2}, \texttt{CurvaLogistica} \\
+    \addlinespace
+    Nacional & \texttt{modeloMX} & \texttt{CurvaLogistica}, \texttt{FourierExtremos}, \texttt{ModeloEstructural}, \texttt{ModeloEstructuralLineas}, \texttt{TablaUmbralesPorEstado} \\
+    \addlinespace
+    Tamaulipas & \texttt{modeloTamps} & \texttt{CurvaLogisticaTamps}, \texttt{FourierDiagnosticoTamps}, \texttt{FourierExtremosTamps}, \texttt{ModeloEstructuralTamps}, \texttt{TablaUmbralesTamps} \\
+    \addlinespace
+    Baja California & \texttt{modeloBC} & \texttt{CurvaLogisticaCali}, \texttt{FourierDiagnosticoCali}, \texttt{FourierExtremosCali}, \texttt{ModeloEstructuralCali}, \texttt{TablaUmbralesCali} \\
+    \addlinespace
+    Chihuahua & \texttt{modeloChihua} & \texttt{CurvaLogisticaChi}, \texttt{FourierDiagnosticoChi}, \texttt{FourierExtremosChi}, \texttt{ModeloEstructuralChi}, \texttt{TablaUmbralesChi} \\
+    \addlinespace
+    Coahuila de Zaragoza & \texttt{modeloCoah} & \texttt{CurvaLogisticaCoah}, \texttt{FourierDiagnosticoCoah}, \texttt{FourierExtremosCoah}, \texttt{ModeloEstructuralCoah}, \texttt{TablaUmbralesCoah} \\
+    \addlinespace
+    Nuevo León & \texttt{modeloNL} & \texttt{CurvaLogisticaNL}, \texttt{FourierDiagnosticoNL}, \texttt{FourierExtremosNL}, \texttt{ModeloEstructuralNL}, \texttt{TablaUmbralesNl} \\
+    \addlinespace
+    Sonora & \texttt{modeloSon} & \texttt{CurvaLogisticaSonora}, \texttt{FourierDiagnosticoSonora}, \texttt{FourierExtremosSonora}, \texttt{ModeloEstructuralSonora}, \texttt{TablaUmbralesSonora} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{Componentes de visualización}
+
+El sistema se compone de diversos módulos de visualización, cada uno orientado a un aspecto específico del análisis del consumo eléctrico. A continuación se describen los principales.
+
+\paragraph{Componente de tendencia logística (\texttt{real\_tendencia.tsx})}
+
+Este componente presenta la serie histórica del consumo nacional de energía eléctrica junto con su componente de tendencia estimada mediante una función logística. La implementación incluye:
+
+\begin{itemize}
+    \item \textbf{Carga asíncrona} de \texttt{forecast\_series.json} y \texttt{forecast\_metadata.json} mediante \texttt{Promise.all}, con manejo de estados de carga y error.
+    \item \textbf{Filtrado del histórico}: se seleccionan únicamente las filas con \texttt{isForecast === false} y \texttt{observed !== null}.
+    \item \textbf{Redondeo de valores} a dos decimales para su presentación.
+    \item \textbf{Generación de ticks} sobre el eje temporal: se seleccionan los primeros trimestres de años pares y se añade el último periodo disponible.
+    \item \textbf{Formateo de etiquetas} con numeración romana para los trimestres (\texttt{2003.I}, \texttt{2005.I}, etc.).
+\end{itemize}
+
+La gráfica utiliza dos líneas: \texttt{observed} (serie real) y \texttt{logistic} (tendencia). El panel lateral muestra los parámetros del modelo (valor supremo \(L\), tasa de crecimiento \(k\), y valor actual de tendencia). 
+
+El componente \texttt{nombreEstado\_real\_tendencia.tsx} son variantes para los estados del norte, con los mismos principios pero apuntando a los archivos \texttt{forecast\_series\_nombreEstado.json} y \texttt{forecast\_metadata\_nombreEstado.json}, y con un eje Y de dominio automático en lugar de un rango fijo.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[scale=0.45]{img/tendencia.png}
+ \caption{Componente de tendencia logística del consumo nacional.}
+  \label{fig:tendencia}
+\end{figure}
+
+La Figura~\ref{fig:tendencia} muestra la serie observada junto con su tendencia logística y el panel de parámetros del modelo.
+
+\paragraph{Componente de diagnóstico Fourier-Logístico (\texttt{fourier\_diagnistico.tsx})}
+
+Este módulo presenta el modelo Fourier-Logístico diagnóstico, que superpone una componente cíclica creciente a la tendencia logística. Características principales:
+
+\begin{itemize}
+    \item Uso del hook \texttt{useModelJson<FourierDiagnosticRow[]>} para la carga de \texttt{/model\_outputs/fourier\_diagnostic\_series.json}.
+    \item Tres series visualizadas: \texttt{observed} (real), \texttt{rawLogistic} (tendencia, línea discontinua) y \texttt{rawFourierLogistic} (modelo con ciclo creciente).
+    \item \textbf{Línea de referencia vertical} en el último periodo histórico, resaltada en amarillo, que delimita el fin de los datos observados.
+    \item Eje Y con dominio automático y formateo numérico.
+\end{itemize}
+
+Las variantes \texttt{nombreEstado\_fourier\_diagnistico.tsx} incorpora el hook \texttt{useIsMobile} para recortar la serie en dispositivos móviles, conservando solo la mitad más reciente, y ajusta la densidad de ticks en consecuencia.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[scale=0.45]{img/diagnostico.png}
+ \caption{Componente de diagnóstico Fourier-Logístico.}
+  \label{fig:diagnostico}
+\end{figure}
+
+La Figura~\ref{fig:diagnostico} muestra la serie observada, la tendencia logística y el modelo con ciclo creciente, con la línea de referencia en el último periodo histórico.
+
+\paragraph{Componente de extremos logísticos (\texttt{fourier\_extremos.tsx})}
+
+Este componente incorpora las envolventes logísticas máxima y mínima que recortan las fluctuaciones del consumo. La implementación utiliza un \texttt{ComposedChart} de Recharts que combina:
+
+\begin{itemize}
+    \item \textbf{Áreas apiladas} (\texttt{rangeBase} y \texttt{rangeSize}) para dibujar la banda entre el mínimo y el máximo logístico. La primera área es transparente y actúa como base; la segunda define el grosor de la banda con opacidad del 14\%.
+    \item \textbf{Líneas} para \texttt{rawFourierLogistic}, \texttt{minLogistic} (discontinua azul), \texttt{maxLogistic} (discontinua verde) y \texttt{observed}.
+    \item \textbf{Línea de referencia} en el fin del periodo histórico.
+\end{itemize}
+
+El eje Y se fija explícitamente (por ejemplo, \([35, 75]\) en el caso nacional, \([1, 3.5]\) en nacional) con \texttt{allowDataOverflow} para evitar que los valores extremos deformen la escala. La variante \texttt{nombreEstado\_fourier\_extremos.tsx} replica la estructura con los archivos de los estados del norte.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[scale=0.45]{img/extremos.png}
+ \caption{Componente de extremos logísticos con la banda entre envolventes.}
+  \label{fig:extremos}
+\end{figure}
+
+La Figura~\ref{fig:extremos} muestra la banda delimitada por las envolventes logísticas mínima y máxima.
+
+\paragraph{Componente de umbrales críticos (\texttt{tabla\_umbrales\_por\_estado.tsx})}
+
+Este componente genera dinámicamente una tabla de umbrales críticos a partir de los metadatos del modelo logístico. Su lógica central es la función \texttt{percentToExactT}, que invierte la función logística para obtener el instante \(t\) en que se alcanza un porcentaje \(p\) del valor supremo \(L\):
+
+\begin{equation}
+    t = t_0 + \frac{1}{k}\ln\left(\frac{p}{1-p}\right)
+    \label{eq:inversion-logistica}
+\end{equation}
+
+A partir de \(t\) exacto, se calcula el trimestre mediante \texttt{periodFromT}, que convierte el índice temporal en año y trimestre considerando el origen de la serie. Los umbrales evaluados son \([90, 95, 99, 99.9, 99.99]\). El componente incluye un selector de estado (\texttt{Select}) que permite alternar entre los datasets configurados en \texttt{DATASET\_CONFIG} (nacional, Tamaulipas, Sonora, Nuevo León, Baja California, Coahuila, Chihuahua).
+
+Las variantes \texttt{tabla\_umbrales\_por\_estado2.tsx} y \texttt{tabla\_umbrales\_tamps.tsx} presentan versiones especializadas: la primera incluye además el ``Cuadro 1'' con los parámetros de las tendencias mínima, promedio y máxima, y evalúa umbrales \([70, 75, 80, 85, 90, 99.9]\); la segunda hace lo propio para Tamaulipas. Adicionalmente, \texttt{t\_umbrales.tsx} ofrece una tabla estática con los valores de referencia calculados.
+
+\paragraph{Componentes interactivos}
+
+{\sloppy
+Los archivos \texttt{f\_log\_dragg.tsx} y \texttt{f\_log\_dragg2.tsx} definen los componentes interactivos. La vista de Inicio antepone a \texttt{CurvaLogistica} dos componentes interactivos, \texttt{LogisticFDraggable} y \texttt{LogisticFDraggable2}, que permiten al usuario manipular una función logística mediante los controles \texttt{Slider} y \texttt{Button} y observar el efecto sobre la curva. El objetivo de este componente es demostrar al usuario el funcionamiento de las graficas.
+
+\paragraph{Variantes de la tabla de umbrales por estado}
+
+{\sloppy
+Además de \texttt{TablaUmbralesPorEstado} (vista nacional, con selector de estado), cada estado del norte cuenta con su propia tabla de umbrales (\texttt{tabla\_umbrales\_cali.tsx}, \texttt{tabla\_umbrales\_chi.tsx}, \texttt{tabla\_umbrales\_coah.tsx}, \texttt{tabla\_umbrales\_nl.tsx} y \texttt{tabla\_umbrales\_son.tsx}), que se renderiza al final de su vista y aplica la misma inversión logística de la Ecuación~\ref{eq:inversion-logistica} con los parámetros de ese estado.\par}
+
+\subsubsection{Interfaz de usuario y experiencia}
+
+
+La interfaz se construyó con componentes de \textbf{shadcn/ui}, garantizando consistencia visual y accesibilidad. Los elementos clave son:
+
+\begin{itemize}
+    \item \texttt{Card}: contenedor principal de cada visualización, con \texttt{CardHeader}, \texttt{CardContent} y \texttt{CardFooter} para título, gráfica y fuente.
+    \item \texttt{ChartContainer}: wrapper de Recharts que inyecta la configuración de colores (\texttt{ChartConfig}) y gestiona el responsive.
+    \item \texttt{ChartTooltip} y \texttt{ChartTooltipContent}: tooltips personalizados con formateo de periodo (\texttt{2003.I}) y unidades (\texttt{TWh}).
+    \item \texttt{ChartLegend}: leyenda con indicadores de color y línea.
+    \item \texttt{Table}: para las tablas de umbrales y parámetros.
+    \item \texttt{Select}: para la alternancia entre estados en el componente de umbrales.
+    \item \texttt{Slider} y \texttt{Button}: para los controles del componente interactivo.
+\end{itemize}
+
+El diseño es \textbf{responsive}: los componentes utilizan \texttt{useIsMobile} para ajustar la densidad de datos y los tamaños de fuente, y las gráficas emplean \texttt{h-110}, \texttt{h-120}, \texttt{h-130} (clases de Tailwind) para alturas adaptativas.
 
 \subsection{Tecnologías utilizadas} \label{sec:tecnologias_usadas}
 
@@ -64,10 +221,103 @@ aa
     Chart.js / Recharts & \textbf{[2.15.4]} & Generación de gráficas interactivas \\
     \addlinespace
     Python & \textbf{[3.12]} & Código para procesar los datos \\
+    \addlinespace
+    Tailwind CSS & \textbf{[versión]} & Estilos y diseño responsive de la interfaz \\
+    \addlinespace
+    shadcn/ui (Radix UI) & \textbf{[versión]} & Componentes de interfaz (Card, Menubar, Select, Slider, Table) \\
+    \addlinespace
+    lucide-react & \textbf{[versión]} & Íconos de la interfaz \\
     \bottomrule
   \end{tabular}
 \end{table}
 
+\subsection{Organización del código} \label{sec:organizacion_codigo}
+
+{\sloppy
+El código del frontend se organiza por responsabilidad: las páginas viven en \texttt{pages}, los componentes de visualización del módulo en \texttt{components/modelos\_predictivos}, los componentes base de shadcn/ui en \texttt{components/ui} y la lógica reutilizable en \texttt{hooks}. Las importaciones usan el alias \texttt{@/} para apuntar a \texttt{frontend/src}.\par}
+
+\begin{verbatim}
+frontend/src/
+  pages/Models/Models.tsx          (pagina contenedora y navegacion)
+  components/
+    modelos_predictivos/           (graficas y tablas por ambito)
+    ui/                            (componentes shadcn/ui)
+  hooks/                           (useLayerManager, useModelJson,
+                                    useIsMobile)
+  assets/components/MapView        (mapa del SIEET)
+\end{verbatim}
+
+{\sloppy
+Dentro de \texttt{modelos\_predictivos} se sigue una convención de nombres: los componentes nacionales no llevan prefijo y los de cada estado llevan el prefijo \texttt{tamps\_}, \texttt{sonora\_}, \texttt{nl\_}, \texttt{cali\_}, \texttt{coah\_} o \texttt{chi\_}, seguido del tipo de gráfica (\texttt{real\_tendencia}, \texttt{fourier\_diagnistico}, \texttt{fourier\_extremos}, \texttt{modelo\_estructural}). Las tablas de umbrales siguen el patrón \texttt{tabla\_umbrales\_<estado>}. El fragmento siguiente, tomado de \texttt{Models.tsx}, muestra cómo una vista se compone a partir de esos componentes:\par}
+
+\begin{verbatim}
+const renderCharts = () => {
+  switch (selectedSection) {
+    case "modeloTamps":
+      return (
+        <div className="grid grid-cols-1 gap-6">
+          <CurvaLogisticaTamps/>
+          <FourierDiagnosticoTamps/>
+          <FourierExtremosTamps/>
+          <ModeloEstructuralTamps/>
+          <TablaUmbralesTamps/>
+        </div>
+      )
+    // ... un caso por cada ambito
+  }
+}
+\end{verbatim}
+
+\subsection{Pruebas} \label{sec:pruebas}
+
+Se definieron pruebas funcionales y de usabilidad sobre la navegación, la carga de datos y la visualización en distintos tamaños de pantalla. La \autoref{tab:pruebas} lista los casos de prueba; el resultado obtenido debe registrarse al ejecutarlos.
+
+\begin{table}[H]
+  \centering
+  \caption{Casos de prueba del módulo Modelos predictivos.}
+  \label{tab:pruebas}
+  \footnotesize
+  \begin{tabular}{@{}p{1cm}p{4.2cm}p{5.2cm}p{2.2cm}@{}}
+    \toprule
+    \textbf{ID} & \textbf{Prueba} & \textbf{Resultado esperado} & \textbf{Resultado} \\
+    \midrule
+    P-01 & Cambiar de sección desde el menú & Se muestran los componentes de la sección elegida & Satisfactorio \\
+    \addlinespace
+    P-02 & Carga de JSON válidos & Se muestran la gráfica y el panel de parámetros del modelo & Satisfactorio \\
+    \addlinespace
+    P-03 & JSON ausente o inválido & Se muestra el estado de error sin romper la página &  Satisfactorio \\
+    \addlinespace
+    P-04 & Menú en pantalla pequeña & Las opciones de \textit{Estados del Norte} están disponibles en el menú desplegable & Satisfactorio \\
+    \addlinespace
+    P-05 & Selector de estado en la tabla de umbrales & Los umbrales se recalculan con los parámetros del estado elegido & Satisfactorio \\
+    \addlinespace
+    P-06 & Controles interactivos de Inicio & La curva se actualiza al modificar los controles & Satisfactorio \\
+    \addlinespace
+    P-07 & Legibilidad en móvil & La serie se recorta y los ticks se reducen para mantener la gráfica legible & Satisfactorio \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Despliegue e instalación} \label{sec:despliegue}
+
+El módulo forma parte del frontend del SIEET, construido con Vite. Para ejecutarlo en desarrollo y generar la versión de producción se emplean los comandos habituales de Vite:
+
+\begin{verbatim}
+npm install
+npm run dev      # servidor de desarrollo
+npm run build    # version de produccion
+\end{verbatim}
+
+Los archivos \texttt{*.json} generados por el código en Python deben copiarse a la carpeta \texttt{model\_outputs} del frontend (pueden ser copiados incluso despues de compilar), ya que son los que consumen las gráficas. El código fuente se encuentra en un repositorio privado y el sitio desplegado en \url{sieet.tamaulipas.gob.mx}.
+
+\subsection{Problemas técnicos y soluciones} \label{sec:problemas}
+
+\begin{itemize}
+    \item \textbf{Escala deformada por valores extremos}: en las gráficas de envolventes los valores extremos distorsionaban el eje vertical. Se fijó el dominio del eje Y y se activó \texttt{allowDataOverflow}.
+    \item \textbf{Legibilidad en dispositivos móviles}: las series largas saturaban el eje temporal. Se empleó el hook \texttt{useIsMobile} para recortar la serie a su mitad más reciente y reducir la densidad de ticks.
+    \item \textbf{Menú de navegación en pantallas pequeñas}: el submenú \textit{Estados del Norte} no cabía en móvil. Se ocultó en ese tamaño y se sustituyó por un \texttt{DropdownMenu} con las mismas opciones.
+    \item \textbf{Duplicación de componentes por estado}: cada estado replica cuatro gráficas y una tabla con archivos propios. Se mitigó con una convención de nombres uniforme; como trabajo futuro, estos componentes podrían parametrizarse en uno solo por tipo de gráfica, como ya ocurre con el selector de \texttt{DATASET\_CONFIG} en la tabla de umbrales.
+\end{itemize}
 
 \subsection{Diagramas de casos de uso} \label{sec:casos_uso} % audit:req=casos_uso
 
@@ -82,8 +332,14 @@ requisito y a un objetivo específico?
 \textbf{Mínimo:} 1 diagrama (figura) con explicación. Herramientas: draw.io, StarUML, PlantUML, Visual Paradigm.
 \end{guia}
 
-% >>> ESCRIBE AQUÍ los diagramas de casos de uso y su explicación <<<
+El sistema identifica dos actores. El \textbf{Usuario (visitante)} consulta los modelos predictivos: elige un ámbito geográfico, visualiza la curva logística, el modelo Fourier-Logístico y las envolventes, consulta los umbrales críticos y explora la curva logística interactiva. El \textbf{Analista de datos} es el responsable de generar los archivos JSON con el código en Python y publicarlos en el frontend. Los casos de uso de visualización (CU-02 a CU-05) incluyen la carga de datos del modelo (CU-06), mientras que el cambio de estado en la tabla de umbrales (CU-07) extiende la consulta de umbrales (CU-05).
 
+\begin{figure}[H]
+  \centering
+  \includegraphics[scale=0.45]{img/diagramaUso.png}
+ \caption{Diagrama de uso.}
+  \label{fig:diagramaUso}
+\end{figure}
 
 \subsection{Diagramas de base de datos} \label{sec:diagramas_bd} % audit:req=diagrama_bd
 
@@ -97,8 +353,7 @@ normalizado? ¿cómo se protege la información (respaldos, permisos, datos pers
 \textbf{Mínimo:} 1 diagrama (figura) con explicación.
 \end{guia}
 
-% >>> ESCRIBE AQUÍ los diagramas de base de datos y el diccionario de datos <<<
-
+El módulo no utiliza un gestor de base de datos: los datos son resultados precalculados por el código en Python y se almacenan como archivos JSON de solo lectura que el frontend consume mediante \texttt{fetch}. Se eligió un modelo de documentos estáticos porque los resultados se generan fuera de línea, no son modificados por los usuarios y pueden servirse sin infraestructura adicional. Cada ámbito (nacional y cada estado) tiene su propio conjunto de archivos, identificado por el sufijo del nombre; ese sufijo cumple el papel de llave de relación.
 
 \subsection{Diagramas de actividades} \label{sec:diagramas_actividades} % audit:req=diagrama_actividades
 
@@ -112,8 +367,14 @@ algún caso de uso?
 \textbf{Mínimo:} 1 diagrama (figura) con explicación.
 \end{guia}
 
-% >>> ESCRIBE AQUÍ los diagramas de actividades <<<
+El proceso clave del módulo es la consulta de un modelo predictivo. Se representa con carriles para el Usuario, la Interfaz (React) y los archivos JSON. El usuario abre el módulo y selecciona un ámbito; la interfaz actualiza \texttt{selectedSection}, monta los componentes y solicita los JSON con \texttt{fetch} y \texttt{Promise.all}. Si la respuesta no es válida, el componente muestra un estado de error y el flujo termina; en caso contrario filtra los datos, redondea los valores, genera los ticks y renderiza la gráfica. El usuario interactúa con ella y, si cambia de ámbito, el flujo regresa a la selección. Este diagrama corresponde a los casos de uso CU-01, CU-02 y CU-06.
 
+\begin{figure}[H]
+  \centering
+  \includegraphics[scale=0.65]{img/diagramaActi.png}
+ \caption{Diagrama de actividades.}
+  \label{fig:diagramaActi}
+\end{figure}
 
 \subsection{Diagramas de secuencia} \label{sec:diagramas_secuencia} % audit:req=diagrama_secuencia
 
@@ -127,8 +388,14 @@ responde? ¿dónde se validan los datos?
 \textbf{Mínimo:} 1 diagrama (figura) con explicación.
 \end{guia}
 
-% >>> ESCRIBE AQUÍ los diagramas de secuencia <<<
+La carga de un modelo (CU-01, CU-02 y CU-06) involucra al usuario, la página \texttt{Panorama}, el componente de la gráfica y el servidor estático que sirve los archivos de \texttt{/model\_outputs}. El usuario hace clic en un ámbito; \texttt{Panorama} actualiza su estado y \texttt{renderCharts()} monta los componentes; cada componente solicita series y metadatos con \texttt{Promise.all} y el servidor responde con los JSON. La validación ocurre en el cliente: el componente filtra las filas con \texttt{isForecast === false} y \texttt{observed !== null}, redondea los valores y genera los ticks antes de renderizar. Si la petición falla, el componente muestra el estado de error en lugar de la gráfica.
 
+\begin{figure}[H]
+  \centering
+  \includegraphics[scale=0.45]{img/diagramaSecu.png}
+ \caption{Diagrama de secuencia.}
+  \label{fig:diagramaSecu}
+\end{figure}
 
 \subsection{Resultado final: pantallas del sistema} \label{sec:pantallas} % audit:req=pantallas
 
@@ -144,4 +411,33 @@ atiende? ¿qué datos muestra o captura y cómo se valida?
 \textbf{Mínimo:} 150 palabras de explicación y al menos una figura.
 \end{guia}
 
-% >>> ESCRIBE AQUÍ las pantallas (figuras) y su explicación <<<
+El módulo se presenta en una sola página con un encabezado (título y descripción), una barra de navegación y un área de contenido que cambia según el ámbito elegido. \textbf{Inicio} está dirigida a cualquier visitante e introduce las curvas logísticas con los componentes interactivos (CU-01 y CU-08). \textbf{Nacional} y \textbf{Tamaulipas} muestran la curva logística, el modelo Fourier-Logístico, las envolventes, el modelo estructural y la tabla de umbrales críticos (CU-02 a CU-05); cada gráfica incluye tooltips con el periodo y el valor en TWh. Los \textbf{Estados del Norte} (Baja California, Chihuahua, Coahuila, Nuevo León y Sonora) ofrecen las mismas visualizaciones con los parámetros propios de cada estado y un encabezado con su nombre. En la \textbf{versión móvil} el submenú de estados se reemplaza por un menú desplegable y las series se recortan para mantener la legibilidad. Las pantallas solo muestran datos agregados de consumo, por lo que no contienen información personal; la validación de los datos ocurre al cargarlos, descartando las filas no observadas del histórico y mostrando un estado de error si la carga falla.
+
+
+ \begin{figure}[H]
+   \centering
+   \includegraphics[width=\textwidth]{img/pantallaInicio.png}
+   \caption{Pantalla de Inicio del módulo Modelos predictivos.}
+   \label{fig:pantallaInicio}
+ \end{figure}
+
+ \begin{figure}[H]
+   \centering
+   \includegraphics[width=\textwidth]{img/pantallaNac.png}
+   \caption{Vista nacional.}
+   \label{fig:pantallaInicio}
+ \end{figure}
+
+ \begin{figure}[H]
+   \centering
+   \includegraphics[width=\textwidth]{img/pantallaTamps.png}
+   \caption{Vista de Tamaulipas: curva logística y Fourier-Logístico.}
+   \label{fig:pantallaTamps}
+ \end{figure}
+
+ \begin{figure}[H]
+   \centering
+   \includegraphics[height=0.5\textheight]{img/pantallaMovil.png}
+   \caption{Versión móvil con el menú desplegable de Estados del Norte.}
+   \label{fig:pantallaMovil}
+ \end{figure}
