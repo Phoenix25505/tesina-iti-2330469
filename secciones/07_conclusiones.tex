@@ -5,42 +5,14 @@
 
 \section{Conclusiones} \label{sec:conclusiones} % audit:req=conclusiones
 
-\begin{guia}[Guía: Conclusiones (Revisión 4)]
-\textbf{¿Para qué sirve?} Cierra el trabajo: dice qué se logró, con qué evidencia y qué significa. Es lo primero que lee el
-evaluador después del resumen.
-
-\textbf{Debe responder:}
-\begin{itemize}[nosep,leftmargin=*]
-  \item ¿Se cumplió el objetivo general? ¿En qué medida y con qué evidencia (cita la sección, tabla o figura)?
-  \item Para \emph{cada} objetivo específico: ¿se logró y dónde se demuestra?
-  \item ¿Se resolvió el problema planteado? ¿Qué cambió para la empresa o los usuarios? Si hubo hipótesis: ¿se sustentó?
-  \item ¿Cuáles fueron las principales dificultades y las lecciones aprendidas?
-  \item ¿Qué limitaciones tienen los resultados (retoma las \emph{Limitaciones} de la Introducción)?
-  \item ¿Qué aprendiste y cómo se relaciona con tu perfil de egreso?
-\end{itemize}
-
-\textbf{Extensión mínima:} 150 palabras.
-
-\textbf{Reglas:} no introduzcas información nueva; no afirmes más de lo que los resultados sustentan; escribe en pasado
-y con base en datos (``se redujo el tiempo de captura de 12 a 4 minutos'') y no en deseos.
-
-\textbf{Errores frecuentes:} repetir el resumen; conclusiones genéricas (``se cumplió todo''); olvidar algún objetivo
-específico; no mencionar limitaciones.
-
-\textbf{Cómo se revisa:} correspondencia uno a uno con los objetivos, evidencia y honestidad.
-\end{guia}
-
-% >>> ESCRIBE AQUÍ las conclusiones <<<
-
+Se consiguió desarrollar con éxito el modulo de predicciones el cual muestra los gráficos del consumo de electricidad (Figura~\ref{fig:tendencia}), así como la predicción del consumo futuro (Figura~\ref{fig:diagnostico}) y la misma predicción de manera mas certera en base a los extremos logísticos (Figura~\ref{fig:extremos}), tal y como se muestran en las figuras citadas anteriormente.
+Al modulo también se le incluyo un apartado que posee los datos a nivel nacional así como datos por cada estado de la region norte conformado por Baja California, Chihuahua, Coahuila, Nuevo Leon y Tamaulipas, de esta manera es posible observar las graficas de predicción de los estados mencionados previamente.
+Por ultimo, se implemento la tabla de horizontes críticos mediante el uso de la función logística (\ref{eq:inversion-logistica}).
+Con lo anterior se puede considerar que se resolvió la falta de accesibilidad a la información respecto al consumo de energía eléctrica en el país y en el estado del norte, gracias al nuevo modulo los usuarios tienen acceso a los datos de consumo de una manera mas sencilla.
+Sin embargo, el sistema tiene ciertas limitaciones, como el hecho de que conseguir los datos para usarlos en el sistema sigue siendo un trabajo manual y tedioso, también cabe mencionar que la predicción hecha es superficial, pues solo toma en cuanta el desarrollo económico y crecimiento poblacional.
+Gracias al proyecto pude aprender mas sobre React y Vite y su implementación e uso al desarrollar paginas web.
 
 \section{Trabajo futuro} \label{sec:trabajo_futuro} % audit:req=trabajo_futuro
 
-\begin{guia}[Guía: Trabajo futuro (Revisión 4)]
-\textbf{Debe responder:} ¿qué mejoras o extensiones concretas se podrían hacer? ¿qué quedó fuera del alcance y por qué?
-¿qué recomiendas a la empresa o a quien continúe el trabajo? Prioriza (corto, mediano y largo plazo) y sé específico
-(``agregar notificaciones por mensajería instantánea'', no ``mejorar el sistema'').
-
-\textbf{Extensión mínima:} 50 palabras.
-\end{guia}
-
-% >>> ESCRIBE AQUÍ el trabajo futuro <<<
+Para un trabajo futuro a se podría implementar una manera de actualizar las graficas con los nuevos datos de consumo de manera automática únicamente con los datos de consumo, pues el modulo requiere usar un código externo para generar las graficas.
+Tambien se podría encontrar una mejor forma de encontrar los datos de consumo, ya que a día de hoy se debe acceder a portales de gobierno las cuales arrojan datos sin procesar, dificultando la actualización de los datos

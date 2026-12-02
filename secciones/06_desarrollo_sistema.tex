@@ -6,29 +6,6 @@
 
 \section{Desarrollo del sistema} \label{sec:desarrollo_sistema} % audit:req=desarrollo_sistema
 
-\begin{guia}[Guía: Desarrollo del sistema (Revisión 3, proyectos de sistema)]
-\textbf{¿Para qué sirve?} Documenta cómo se construyó la solución: arquitectura, diseño y resultado final. Debe permitir
-que otra persona entienda el sistema y pueda darle mantenimiento.
-
-\textbf{En el texto propio de este capítulo (antes de las subsecciones) responde:}
-\begin{itemize}[nosep,leftmargin=*]
-  \item ¿Cuál es la arquitectura del sistema (capas, cliente-servidor, microservicios, nube)? Incluye un diagrama.
-  \item ¿Qué tecnologías, versiones y librerías se usaron y para qué?
-  \item ¿Cómo está organizado el código (módulos, carpetas, patrones)? Muestra solo fragmentos relevantes y explícalos.
-  \item ¿Qué pruebas se hicieron (funcionales, de integración, de usabilidad) y con qué resultado?
-  \item ¿Cómo se despliega o instala? ¿dónde está el repositorio?
-  \item ¿Qué problemas técnicos surgieron y cómo se resolvieron?
-\end{itemize}
-
-\textbf{Extensión mínima:} 300 palabras de texto propio de este capítulo, además de las subsecciones que siguen.
-
-\textbf{Reglas para todas las figuras:} cada diagrama o captura lleva \verb|\caption|, \verb|\label|, se cita en el texto con
-\verb|Figura~\ref{fig:...}| (nunca escribas ``Figura 3'' a mano) y debe ser legible al imprimirse.
-
-\textbf{Cómo se revisa:} coherencia con la propuesta y los requisitos, suficiencia técnica y que las subsecciones
-obligatorias estén completas.
-\end{guia}
-
 Este capítulo documenta la construcción del módulo ``Modelos predictivos'' del SIEET, describiendo su arquitectura, las tecnologías empleadas, la organización del código, las pruebas realizadas, el proceso de despliegue y los problemas técnicos surgidos durante el desarrollo.
 
 \subsection{Arquitectura del sistema} \label{sec:arquitectura}
@@ -185,7 +162,6 @@ Además de \texttt{TablaUmbralesPorEstado} (vista nacional, con selector de esta
 
 \subsubsection{Interfaz de usuario y experiencia}
 
-
 La interfaz se construyó con componentes de \textbf{shadcn/ui}, garantizando consistencia visual y accesibilidad. Los elementos clave son:
 
 \begin{itemize}
@@ -321,18 +297,7 @@ Los archivos \texttt{*.json} generados por el código en Python deben copiarse a
 
 \subsection{Diagramas de casos de uso} \label{sec:casos_uso} % audit:req=casos_uso
 
-\begin{guia}[Guía: Diagramas de casos de uso]
-\textbf{Debe incluir:} un diagrama general con los actores y casos de uso (relaciones \emph{include} y \emph{extend} cuando
-apliquen) y la \textbf{especificación} de los casos de uso principales en una tabla (nombre, actor, precondición, flujo
-normal, flujos alternos, postcondición).
-
-\textbf{Debe responder:} ¿quiénes usan el sistema? ¿qué puede hacer cada actor? ¿cada caso de uso corresponde a un
-requisito y a un objetivo específico?
-
-\textbf{Mínimo:} 1 diagrama (figura) con explicación. Herramientas: draw.io, StarUML, PlantUML, Visual Paradigm.
-\end{guia}
-
-El sistema identifica dos actores. El \textbf{Usuario (visitante)} consulta los modelos predictivos: elige un ámbito geográfico, visualiza la curva logística, el modelo Fourier-Logístico y las envolventes, consulta los umbrales críticos y explora la curva logística interactiva. El \textbf{Analista de datos} es el responsable de generar los archivos JSON con el código en Python y publicarlos en el frontend. Los casos de uso de visualización (CU-02 a CU-05) incluyen la carga de datos del modelo (CU-06), mientras que el cambio de estado en la tabla de umbrales (CU-07) extiende la consulta de umbrales (CU-05).
+El sistema identifica dos actores. El \textbf{Usuario (visitante)} consulta los modelos predictivos: selecciona ver la informacion nacional o estatal (CU-01), visualiza la curva logística, el modelo Fourier-Logístico y las envolventes, consulta los umbrales críticos y explora la curva logística interactiva. El \textbf{Analista de datos} es el responsable de generar los archivos JSON con el código en Python y publicarlos en el frontend. Los casos de uso de visualización (CU-02 a CU-05) incluyen la carga de datos del modelo (CU-06), mientras que el cambio de estado en la tabla de umbrales (CU-07) extiende la consulta de umbrales (CU-05).
 
 \begin{figure}[H]
   \centering
@@ -343,29 +308,9 @@ El sistema identifica dos actores. El \textbf{Usuario (visitante)} consulta los 
 
 \subsection{Diagramas de base de datos} \label{sec:diagramas_bd} % audit:req=diagrama_bd
 
-\begin{guia}[Guía: Diagramas de base de datos]
-\textbf{Debe incluir:} el diagrama entidad-relación (o el modelo relacional / de documentos) y el
-\textbf{diccionario de datos} (tabla por entidad: campo, tipo, restricciones, descripción).
-
-\textbf{Debe responder:} ¿qué entidades y relaciones hay y por qué? ¿qué gestor de base de datos se usó y por qué? ¿está
-normalizado? ¿cómo se protege la información (respaldos, permisos, datos personales)?
-
-\textbf{Mínimo:} 1 diagrama (figura) con explicación.
-\end{guia}
-
 El módulo no utiliza un gestor de base de datos: los datos son resultados precalculados por el código en Python y se almacenan como archivos JSON de solo lectura que el frontend consume mediante \texttt{fetch}. Se eligió un modelo de documentos estáticos porque los resultados se generan fuera de línea, no son modificados por los usuarios y pueden servirse sin infraestructura adicional. Cada ámbito (nacional y cada estado) tiene su propio conjunto de archivos, identificado por el sufijo del nombre; ese sufijo cumple el papel de llave de relación.
 
 \subsection{Diagramas de actividades} \label{sec:diagramas_actividades} % audit:req=diagrama_actividades
-
-\begin{guia}[Guía: Diagramas de actividades]
-\textbf{Debe incluir:} el flujo de los procesos clave del sistema (con carriles o \emph{swimlanes} por actor cuando hay
-varios participantes), con inicio, decisiones, acciones y fin.
-
-\textbf{Debe responder:} ¿cuál es el flujo de cada proceso importante? ¿qué pasa en los casos de error? ¿corresponde a
-algún caso de uso?
-
-\textbf{Mínimo:} 1 diagrama (figura) con explicación.
-\end{guia}
 
 El proceso clave del módulo es la consulta de un modelo predictivo. Se representa con carriles para el Usuario, la Interfaz (React) y los archivos JSON. El usuario abre el módulo y selecciona un ámbito; la interfaz actualiza \texttt{selectedSection}, monta los componentes y solicita los JSON con \texttt{fetch} y \texttt{Promise.all}. Si la respuesta no es válida, el componente muestra un estado de error y el flujo termina; en caso contrario filtra los datos, redondea los valores, genera los ticks y renderiza la gráfica. El usuario interactúa con ella y, si cambia de ámbito, el flujo regresa a la selección. Este diagrama corresponde a los casos de uso CU-01, CU-02 y CU-06.
 
@@ -378,17 +323,8 @@ El proceso clave del módulo es la consulta de un modelo predictivo. Se represen
 
 \subsection{Diagramas de secuencia} \label{sec:diagramas_secuencia} % audit:req=diagrama_secuencia
 
-\begin{guia}[Guía: Diagramas de secuencia]
-\textbf{Debe incluir:} la interacción entre los componentes (usuario, interfaz, servidor, base de datos, servicios
-externos) para los casos de uso críticos, con los mensajes en orden temporal.
-
-\textbf{Debe responder:} ¿qué componentes intervienen y en qué orden se comunican? ¿qué mensajes se envían y qué se
-responde? ¿dónde se validan los datos?
-
-\textbf{Mínimo:} 1 diagrama (figura) con explicación.
-\end{guia}
-
 La carga de un modelo (CU-01, CU-02 y CU-06) involucra al usuario, la página \texttt{Panorama}, el componente de la gráfica y el servidor estático que sirve los archivos de \texttt{/model\_outputs}. El usuario hace clic en un ámbito; \texttt{Panorama} actualiza su estado y \texttt{renderCharts()} monta los componentes; cada componente solicita series y metadatos con \texttt{Promise.all} y el servidor responde con los JSON. La validación ocurre en el cliente: el componente filtra las filas con \texttt{isForecast === false} y \texttt{observed !== null}, redondea los valores y genera los ticks antes de renderizar. Si la petición falla, el componente muestra el estado de error en lugar de la gráfica.
+La carga de los datos (CU-09) involucra al analista de datos, y los componentes mencionados anteriormente. El analista carga los datos al backend y posteriormente puede seguir el mismo procedimiento del usuario común para comprobar los cambios realizados
 
 \begin{figure}[H]
   \centering
@@ -399,20 +335,7 @@ La carga de un modelo (CU-01, CU-02 y CU-06) involucra al usuario, la página \t
 
 \subsection{Resultado final: pantallas del sistema} \label{sec:pantallas} % audit:req=pantallas
 
-\begin{guia}[Guía: Resultado final -- pantallas del sistema con su explicación]
-\textbf{Debe incluir:} capturas de las pantallas principales del sistema funcionando, cada una con su explicación.
-
-\textbf{Para cada pantalla responde:} ¿para qué sirve? ¿quién la usa? ¿qué casos de uso y objetivos específicos
-atiende? ¿qué datos muestra o captura y cómo se valida?
-
-\textbf{Reglas:} figuras numeradas con \verb|\caption| y \verb|\label|; sin datos personales ni confidenciales reales
-(usa datos de prueba); capturas legibles. Si hay versión móvil o de escritorio, inclúyela.
-
-\textbf{Mínimo:} 150 palabras de explicación y al menos una figura.
-\end{guia}
-
-El módulo se presenta en una sola página con un encabezado (título y descripción), una barra de navegación y un área de contenido que cambia según el ámbito elegido. \textbf{Inicio} está dirigida a cualquier visitante e introduce las curvas logísticas con los componentes interactivos (CU-01 y CU-08). \textbf{Nacional} y \textbf{Tamaulipas} muestran la curva logística, el modelo Fourier-Logístico, las envolventes, el modelo estructural y la tabla de umbrales críticos (CU-02 a CU-05); cada gráfica incluye tooltips con el periodo y el valor en TWh. Los \textbf{Estados del Norte} (Baja California, Chihuahua, Coahuila, Nuevo León y Sonora) ofrecen las mismas visualizaciones con los parámetros propios de cada estado y un encabezado con su nombre. En la \textbf{versión móvil} el submenú de estados se reemplaza por un menú desplegable y las series se recortan para mantener la legibilidad. Las pantallas solo muestran datos agregados de consumo, por lo que no contienen información personal; la validación de los datos ocurre al cargarlos, descartando las filas no observadas del histórico y mostrando un estado de error si la carga falla.
-
+El módulo se presenta en una sola página con un encabezado (título y descripción), una barra de navegación y un área de contenido que cambia según el ámbito elegido. \textbf{Inicio} está dirigida a cualquier visitante e introduce las curvas logísticas con los componentes interactivos (CU-01). \textbf{Nacional} y \textbf{Tamaulipas} muestran la curva logística, el modelo Fourier-Logístico, las envolventes, el modelo estructural y la tabla de umbrales críticos (CU-02 a CU-05); cada gráfica incluye tooltips con el periodo y el valor en TWh. Los \textbf{Estados del Norte} (Baja California, Chihuahua, Coahuila, Nuevo León y Sonora) ofrecen las mismas visualizaciones con los parámetros propios de cada estado y un encabezado con su nombre. En la \textbf{versión móvil} el submenú de estados se reemplaza por un menú desplegable y las series se recortan para mantener la legibilidad. Las pantallas solo muestran datos agregados de consumo, por lo que no contienen información personal; la validación de los datos ocurre al cargarlos, descartando las filas no observadas del histórico y mostrando un estado de error si la carga falla.
 
  \begin{figure}[H]
    \centering
@@ -425,7 +348,7 @@ El módulo se presenta en una sola página con un encabezado (título y descripc
    \centering
    \includegraphics[width=\textwidth]{img/pantallaNac.png}
    \caption{Vista nacional.}
-   \label{fig:pantallaInicio}
+   \label{fig:pantallaNac}
  \end{figure}
 
  \begin{figure}[H]
